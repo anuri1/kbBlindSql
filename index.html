@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Blind SQLi Demo</title>
+<style>
+  body { font-family: monospace; max-width: 600px; margin: 60px auto; background: #111; color: #ccc; padding: 0 20px; }
+  h2 { color: #fff; }
+  input { background: #222; border: 1px solid #444; color: #eee; padding: 6px 10px; width: 100%; margin: 6px 0; font-family: monospace; box-sizing: border-box; }
+  button { background: #c33; color: #fff; border: none; padding: 8px 20px; cursor: pointer; font-family: monospace; margin-top: 4px; }
+  .result { margin-top: 10px; padding: 8px 12px; background: #1a1a1a; border-left: 3px solid #555; font-size: 13px; }
+  .ok  { border-color: #0f0; color: #0f0; }
+  .err { border-color: #f33; color: #f33; }
+</style>
+</head>
+<body>
+
+<h2>Blind SQL Injection</h2>
+<p style="color:#888;font-size:13px">Сервер возвращает только true/false — данных нет.</p>
+
+<input id="input" type="text" value="admin">
+<button onclick="check()">Отправить → /api/check</button>
+<div id="result" class="result">—</div>
+
+<script>
+async function check() {
+  const val = document.getElementById('input').value;
+  const r = await fetch('/api/check?username=' + encodeURIComponent(val));
+  const d = await r.json();
+  const box = document.getElementById('result');
+  box.className = 'result ' + (d.exists ? 'ok' : 'err');
+  box.textContent = 'exists = ' + d.exists;
+}
+document.getElementById('input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') check();
+});
+</script>
+</body>
+</html>
